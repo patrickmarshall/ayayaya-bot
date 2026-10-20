@@ -75,6 +75,16 @@ function sendToChats(bot, chatIds, message, options = undefined) {
   ))
 }
 
+// Same hazard as sendToChats, on the reply path: a reply to a chat that has
+// blocked the bot (or a network timeout talking to Telegram) rejects, and an
+// unhandled rejection takes the process down.
+function safeReply(ctx, message, options = undefined) {
+  return Promise.resolve(ctx.reply(message, options)).catch(error => {
+    const description = (error.response && error.response.description) || error.message
+    console.log(`[send] Reply to chat ${ctx.chat && ctx.chat.id} failed: ${description}`)
+  })
+}
+
 function getCurrentDate() {
   const currentDate = new Date();
   const year = currentDate.getFullYear();
@@ -131,6 +141,7 @@ const chat_db = new Database("./chatlist.json", {
 module.exports = { 
   getCurrentDate,
   sendToChats,
+  safeReply,
   getData, 
   sleep, 
   addZero, 

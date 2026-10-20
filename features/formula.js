@@ -58,7 +58,11 @@ async function checkF1Race() {
         // 3. Broadcast ke subscriber
         const listChat = chat_db.get("f1_list") || [];
         for (const chatId of listChat) {
-            _bot.telegram.sendMessage(chatId, message);
+            try {
+                await _bot.telegram.sendMessage(chatId, message);
+            } catch (e) {
+                console.error(`[F1 Bot] Send failed for ${chatId}:`, e.message);
+            }
             await new Promise(r => setTimeout(r, 1000));
         }
 
@@ -97,7 +101,11 @@ async function checkF1Qualifying() {
         // 6. Broadcast ke subscriber
         const listChat = chat_db.get("f1_list") || [];
         for (const chatId of listChat) {
-            _bot.telegram.sendMessage(chatId, message);
+            try {
+                await _bot.telegram.sendMessage(chatId, message);
+            } catch (e) {
+                console.error(`[F1 Bot] Send failed for ${chatId}:`, e.message);
+            }
             await new Promise(r => setTimeout(r, 1000));
         }
 

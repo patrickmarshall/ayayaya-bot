@@ -1,4 +1,4 @@
-const { getData, promptOpenAI, chat_db } = require("../core/helper")
+const { getData, promptOpenAI, chat_db, sendToChats, safeReply } = require("../core/helper")
 require('dotenv').config()
 const cron = require('node-cron')
 const fetch = require("node-fetch")
@@ -216,10 +216,10 @@ function random(ctx, id) {
 
 function send(ctx, id, message) {
     if (!id) {
-        ctx.reply(message);
-        ctx.deleteMessage();
+        safeReply(ctx, message)
+        Promise.resolve(ctx.deleteMessage()).catch(() => { /* message already gone */ })
     } else {
-        copy_bot.telegram.sendMessage(id, message)
+        sendToChats(copy_bot, [id], message)
     }
 }
 

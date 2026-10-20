@@ -293,4 +293,12 @@ bot.on('photo', ctx => {
 
 // console.log(completion.choices[0].message);
 
+// A rejected Telegram call (user blocked the bot, network timeout) used to take
+// the entire process down — 119 pm2 restarts' worth. Log and keep running.
+process.on('unhandledRejection', (reason) => {
+    const description = (reason && reason.response && reason.response.description)
+        || (reason && reason.message) || reason
+    console.error('[unhandledRejection]', description)
+})
+
 bot.startPolling()
