@@ -1,4 +1,5 @@
 const fetch = require('node-fetch');
+const { openDatabase } = require("../core/helper")
 const cron = require('node-cron');
 const Database = require('easy-json-database');
 const { chat_db } = require('../core/helper');
@@ -36,9 +37,7 @@ const TEAM_ROWS = [
     ['SWE', 'TUN', 'TUR', 'URU', 'USA', 'UZB']
 ];
 
-const wc_db = new Database('./wc_data.json', {
-    snapshots: { enabled: true, interval: 24 * 60 * 60 * 1000, folder: './backups/' }
-});
+const wc_db = openDatabase('./wc_data.json');
 
 var _bot;
 

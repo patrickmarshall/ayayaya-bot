@@ -1,4 +1,6 @@
 const fetch = require("node-fetch")
+const fs = require("fs")
+const nodePath = require("path")
 
 const apiKey = process.env.OPENAI_API_KEY
 
@@ -130,18 +132,56 @@ async function promptOpenAI(prompt) {
 }
 
 const Database = require("easy-json-database")
-const chat_db = new Database("./chatlist.json", {
-    snapshots: {
-        enabled: true,
-        interval: 24 * 60 * 60 * 1000,
-        folder: './backups/'
+
+// easy-json-database's own snapshot option is broken: makeSnapshot() shadows
+// the `path` module with its string parameter and then calls path.join() on
+// it, throwing TypeError inside a bare setInterval — which kills the process.
+// 289 of those in the pm2 error log, and ./backups/ was still empty, so the
+// feature has never once produced a backup. This replaces it.
+const SNAPSHOT_INTERVAL = 24 * 60 * 60 * 1000
+const SNAPSHOT_KEEP = 7
+
+function startSnapshots(jsonFilePath, folder = "./backups/", interval = SNAPSHOT_INTERVAL) {
+  const timer = setInterval(() => {
+    try {
+      if (!fs.existsSync(folder)) fs.mkdirSync(folder, { recursive: true })
+      if (!fs.existsSync(jsonFilePath)) return
+
+      const name = nodePath.basename(jsonFilePath, ".json")
+      const stamp = new Date().toISOString().slice(0, 10)
+      fs.copyFileSync(jsonFilePath, nodePath.join(folder, `${name}-${stamp}.json`))
+
+      // Keep only the newest few snapshots per database.
+      fs.readdirSync(folder)
+        .filter(file => file.startsWith(`${name}-`) && file.endsWith(".json"))
+        .sort()
+        .slice(0, -SNAPSHOT_KEEP)
+        .forEach(file => fs.unlinkSync(nodePath.join(folder, file)))
+    } catch (error) {
+      console.log(`[snapshot] ${jsonFilePath} failed: ${error.message}`)
     }
-})
+  }, interval)
+
+  if (timer.unref) timer.unref()
+  return timer
+}
+
+// Use this instead of `new Database(path, { snapshots: ... })`.
+function openDatabase(jsonFilePath, folder = "./backups/") {
+  const db = new Database(jsonFilePath)
+  startSnapshots(jsonFilePath, folder)
+  return db
+}
+
+
+const chat_db = openDatabase("./chatlist.json")
 
 module.exports = { 
   getCurrentDate,
   sendToChats,
   safeReply,
+  openDatabase,
+  startSnapshots,
   getData, 
   sleep, 
   addZero, 

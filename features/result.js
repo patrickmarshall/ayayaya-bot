@@ -1,18 +1,11 @@
 const cron = require('node-cron')
-const Database = require("easy-json-database")
-const { chat_db, sendToChats } = require("../core/helper")
+const { chat_db, sendToChats, openDatabase } = require("../core/helper")
 const { getResults } = require("../core/mu-matches")
 const { register } = require("./reminder")
 
 var _bot
 
-const result_db = new Database("./result.json", {
-    snapshots: {
-        enabled: true,
-        interval: 24 * 60 * 60 * 1000,
-        folder: './backups/'
-    }
-})
+const result_db = openDatabase("./result.json")
 
 cron.schedule('*/15 * * * *', () => {
     getLastMatch()

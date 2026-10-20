@@ -1,6 +1,5 @@
-const { getCurrentDate, sleep, promptOpenAI, chat_db } = require("../core/helper")
+const { getCurrentDate, sleep, promptOpenAI, chat_db, openDatabase } = require("../core/helper")
 const cron = require('node-cron')
-const Database = require("easy-json-database")
 const { JSDOM } = require('jsdom')
 const puppeteer = require('puppeteer')
 const os = require('os')
@@ -11,21 +10,9 @@ const executablePath = os.platform() === 'linux'
     ? '/usr/bin/chromium-browser'
     : puppeteer.executablePath()
 
-const db = new Database("./badminton.json", {
-    snapshots: {
-        enabled: true,
-        interval: 24 * 60 * 60 * 1000,
-        folder: './backups/'
-    }
-})
+const db = openDatabase("./badminton.json")
 
-const result_db = new Database("./result.json", {
-    snapshots: {
-        enabled: true,
-        interval: 24 * 60 * 60 * 1000,
-        folder: './backups/'
-    }
-})
+const result_db = openDatabase("./result.json")
 
 cron.schedule('*/15 * * * *', () => {
     checkMatch()

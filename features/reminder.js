@@ -1,7 +1,6 @@
 const cron = require('node-cron')
-const Database = require("easy-json-database")
 
-const { msToTime, chat_db, sendToChats } = require("../core/helper")
+const { msToTime, chat_db, sendToChats, openDatabase } = require("../core/helper")
 const { getFixtures } = require("../core/mu-matches")
 
 var copy_bot
@@ -19,13 +18,7 @@ cron.schedule('0 */6 * * *', () => {
     refreshFixtures()
 })
 
-const fixtures_db = new Database("./fixtures.json", {
-    snapshots: {
-        enabled: true,
-        interval: 24 * 60 * 60 * 1000,
-        folder: './backups/'
-    }
-})
+const fixtures_db = openDatabase("./fixtures.json")
 
 async function refreshFixtures() {
     try {

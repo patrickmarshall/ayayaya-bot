@@ -1,13 +1,7 @@
-const Database = require("easy-json-database")
 const e = require("express")
+const { openDatabase } = require("../core/helper")
 
-const chatlist_db = new Database("./chatlist.json", {
-    snapshots: {
-        enabled: true,
-        interval: 24 * 60 * 60 * 1000,
-        folder: './backups/'
-    }
-})
+const chatlist_db = openDatabase("./chatlist.json")
 
 var inline_menu = []
 var jsonList = []

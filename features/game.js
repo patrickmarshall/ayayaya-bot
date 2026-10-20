@@ -1,12 +1,6 @@
-const Database = require("easy-json-database")
 
-const game_db = new Database("./chatlist.json", {
-    snapshots: {
-        enabled: true,
-        interval: 24 * 60 * 60 * 1000,
-        folder: './backups/'
-    }
-})
+const { openDatabase } = require("../core/helper")
+const game_db = openDatabase("./chatlist.json")
 
 var inline_menu = []
 

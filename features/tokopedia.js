@@ -1,15 +1,9 @@
 const fetch = require('node-fetch')
-const Database = require("easy-json-database")
+const { openDatabase } = require("../core/helper")
 const { exec } = require('child_process');
 
 
-const db = new Database("./tokopedia.json", {
-    snapshots: {
-        enabled: true,
-        interval: 24 * 60 * 60 * 1000,
-        folder: './backups/'
-    }
-})
+const db = openDatabase("./tokopedia.json")
 
 // Define your curl command
 const curlCommand = `curl 'https://gql.tokopedia.com/graphql/ComponentInfoQuery' \

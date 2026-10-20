@@ -2,19 +2,13 @@ const cron = require('node-cron');
 const Database = require("easy-json-database");
 const { JSDOM } = require('jsdom');
 const fetch = require("node-fetch");
-const { chat_db } = require("../core/helper");
+const { chat_db, openDatabase } = require("../core/helper");
 
 // F1 Calendar Database (The JSON you provided)
-const calendar_db = new Database("./f1_calendar.json");
+const calendar_db = openDatabase("./f1_calendar.json");
 
 // Database to store the last race we successfully broadcasted
-const f1_result_db = new Database("./f1_result.json", {
-    snapshots: {
-        enabled: true,
-        interval: 24 * 60 * 60 * 1000,
-        folder: './backups/'
-    }
-});
+const f1_result_db = openDatabase("./f1_result.json");
 
 // Run every 15 minutes
 cron.schedule('*/15 * * * *', () => {
