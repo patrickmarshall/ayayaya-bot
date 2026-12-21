@@ -111,4 +111,6 @@ chatlist.json
 dota.json
 fixtures.json
 result.json
+rank.json
+backups/
 f1_result.json

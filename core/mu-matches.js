@@ -78,6 +78,7 @@ function toMatch(event) {
         matchdate_tdt: new Date(event.date).toISOString(),
         venuename_t: venueOf(competition),
         competitionname_t: competitionOf(event),
+        leagueSlug: (event.league && event.league.slug) || null,
         matchStatus,
         // shortDetail is the clock ("45'", "FT") once a match has started; for a
         // match that has not kicked off yet it is just the scheduled time.
@@ -117,4 +118,4 @@ async function getResults() {
         .sort((a, b) => new Date(b.matchdate_tdt) - new Date(a.matchdate_tdt))
 }
 
-module.exports = { getFixtures, getResults }
+module.exports = { MU_TEAM_ID, fetchEvents, getFixtures, getResults }
