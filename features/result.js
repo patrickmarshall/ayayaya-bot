@@ -2,13 +2,16 @@ const cron = require('node-cron')
 const { chat_db, sendToChats, openDatabase } = require("../core/helper")
 const { getResults } = require("../core/mu-matches")
 const { register } = require("./reminder")
+const { queueRankUpdate, sendPendingRank } = require("./rank")
 
 var _bot
 
 const result_db = openDatabase("./result.json")
 
-cron.schedule('*/15 * * * *', () => {
-    getLastMatch()
+cron.schedule('*/15 * * * *', async () => {
+    await getLastMatch()
+    // After the result, so the rank always lands below it.
+    await sendPendingRank(_bot)
 })
 
 async function getLastMatch(ctx = null) {
@@ -21,16 +24,16 @@ async function getLastMatch(ctx = null) {
             return
         }
 
-        compareMatch(results[0], ctx)
+        await compareMatch(results[0], ctx)
     } catch (error) {
         console.log("[result] Failed to fetch results:", error.message)
         if (ctx) ctx.reply("Gagal ambil data hasil pertandingan, coba lagi nanti ya.")
     }
 }
 
-function compareMatch(match, ctx = null) {
+async function compareMatch(match, ctx = null) {
     if (ctx) {
-        sendMessage(match, [ctx.chat.id])
+        await sendMessage(match, [ctx.chat.id])
         return
     }
 
@@ -38,11 +41,12 @@ function compareMatch(match, ctx = null) {
     if (lastMatch && lastMatch.id === match.id) return
 
     result_db.set("list", match)
+    queueRankUpdate(match)
 
     const listChat = chat_db.get("list")
     if (listChat && listChat.length > 0) {
         console.log(`[result] Broadcasting ${match.hometeam_t} vs ${match.awayteam_t} to ${listChat.length} chats`)
-        sendMessage(match, listChat)
+        await sendMessage(match, listChat)
     }
 }
 
@@ -88,7 +92,7 @@ function sendMessage(match, list_chat) {
         `${match.hometeam_t} vs ${match.awayteam_t}\n` +
         `${homeScore} - ${awayScore}\n\n${penaltyDetail}`
 
-    sendToChats(_bot, list_chat, message)
+    return sendToChats(_bot, list_chat, message)
 }
 
 const register_result = register

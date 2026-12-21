@@ -14,6 +14,7 @@ function greetings(ctx) {
 // mureminder - nyalain Manchester United match reminder
 // munextmatch - pertandingan Manchester United terdekat
 // mulastmatch - hasil pertandingan terbaru Manchester United
+// rank - posisi Manchester United di liga, Eropa, dan piala domestik
 // worldcup - subscribe update & reminder Piala Dunia 2026
 // wcnextmatch - pertandingan selanjutnya dari tim yang kamu ikutin
 // randomhero - kalau kamu bingung mau pick apa pas main dota
@@ -30,6 +31,7 @@ function help(ctx) {
     `/mureminder - nyalain Manchester United match reminder\n` +
     `/munextmatch - pertandingan Manchester United terdekat\n` +
     `/mulastmatch - hasil pertandingan terbaru Manchester United\n` +
+    `/rank - posisi Manchester United di liga, Eropa, dan piala domestik\n` +
     `/worldcup - subscribe update & reminder Piala Dunia 2026\n` +
     `/wcnextmatch - pertandingan selanjutnya dari tim yang kamu ikutin\n` +
     `/randomhero - kalau kamu bingung mau pick apa pas main dota\n` +

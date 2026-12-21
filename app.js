@@ -14,6 +14,7 @@ const { games, sendGames } = require("./features/game")
 const { vote } = require("./features/voters")
 const { updateDotaHeroes, randomhero, randomhero2, randomhero2_by_attr } = require("./features/dota")
 const { getLastMatch, setupBot, register_result } = require("./features/result")
+const { sendRank } = require("./features/rank")
 const { currentFlashdeal, nextFlashdeal, insertComponent } = require("./features/tokopedia")
 const { hasilIndonesia, hasilSemua, setupBadmintonBot, subscribeBadminton } = require("./features/badminton")
 const { subscribeF1, setupF1Bot, sendLastF1Result, sendLastF1Qualifying, nextRace } = require("./features/formula")
@@ -85,6 +86,10 @@ bot.command('mulastmatch', ctx => {
 
 bot.command('matchupdate', ctx => {
     register_result(ctx)
+})
+
+bot.command('rank', ctx => {
+    sendRank(ctx)
 })
 
 // End of Manchester United Result
